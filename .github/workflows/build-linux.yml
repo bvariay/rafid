@@ -1,0 +1,39 @@
+name: Build Linux
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    # Ubuntu 22.04 keeps the binary compatible with Debian-based systems such as Parrot OS.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libsqlite3-dev
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate Linux runner
+        run: |
+          cp -r lib /tmp/lib_backup
+          flutter create . --platforms=linux --project-name rafid_pos --org com.rafid
+          rm -rf lib && cp -r /tmp/lib_backup lib
+
+      - run: flutter pub get
+      - run: flutter build linux --release
+
+      - name: Package
+        run: tar -czf rafid-pos-linux.tar.gz -C build/linux/x64/release/bundle .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rafid-pos-linux
+          path: rafid-pos-linux.tar.gz
+          if-no-files-found: error
