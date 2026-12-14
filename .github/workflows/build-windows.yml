@@ -1,0 +1,38 @@
+name: Build Windows
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # The Windows runner folder is generated here so the repo only keeps our own code.
+      - name: Generate Windows runner
+        shell: bash
+        run: |
+          cp -r lib /tmp/lib_backup
+          flutter create . --platforms=windows --project-name saed_pos --org com.saed
+          rm -rf lib && cp -r /tmp/lib_backup lib
+
+      - run: flutter pub get
+      - run: flutter build windows --release
+
+      - name: Package
+        shell: pwsh
+        run: Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath saed-pos-windows.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: saed-pos-windows
+          path: saed-pos-windows.zip
+          if-no-files-found: error
