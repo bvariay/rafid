@@ -12,6 +12,8 @@ class ReportsScreen extends StatefulWidget {
 
 class _ReportsScreenState extends State<ReportsScreen> {
   DayStats? _stats;
+  double _custDebt = 0;
+  double _suppDebt = 0;
   List<Map<String, Object?>> _low = [];
 
   @override
@@ -23,10 +25,14 @@ class _ReportsScreenState extends State<ReportsScreen> {
   Future<void> _load() async {
     final stats = await Db.todayStats();
     final low = await Db.lowStock();
+    final cd = await Db.totalCustomerDebt();
+    final sd = await Db.totalSupplierDebt();
     if (!mounted) return;
     setState(() {
       _stats = stats;
       _low = low;
+      _custDebt = cd;
+      _suppDebt = sd;
     });
   }
 
@@ -68,6 +74,13 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     _tile('عدد الفواتير', '${s.count}', Icons.receipt_long),
                     _tile('إجمالي المبيعات', money(s.total), Icons.payments),
                     _tile('الربح التقديري', money(s.profit), Icons.trending_up),
+                  ],
+                ),
+                Row(
+                  children: [
+                    _tile('ديون الزبائن', money(_custDebt), Icons.account_balance_wallet),
+                    _tile('مستحقات الموردين', money(_suppDebt), Icons.request_quote),
+                    const Expanded(child: SizedBox()),
                   ],
                 ),
                 const SizedBox(height: 16),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../db.dart';
 import '../fmt.dart';
+import 'customers_screen.dart';
 
 class SalesScreen extends StatefulWidget {
   const SalesScreen({super.key});
@@ -17,6 +18,7 @@ class _SalesScreenState extends State<SalesScreen> {
   final List<CartLine> _cart = [];
   List<Map<String, Object?>> _suggestions = [];
   String _method = 'cash';
+  Map<String, Object?>? _customer;
 
   @override
   void dispose() {
@@ -78,12 +80,22 @@ class _SalesScreenState extends State<SalesScreen> {
 
   Future<void> _checkout() async {
     if (_cart.isEmpty) return;
-    final id = await Db.saveSale(List.of(_cart), _discountValue, _method);
+    if (_method == 'credit' && _customer == null) {
+      final c = await pickCustomer(context);
+      if (c == null) {
+        _snack('اختر الزبون للبيع الآجل');
+        return;
+      }
+      setState(() => _customer = c);
+    }
+    final id = await Db.saveSale(List.of(_cart), _discountValue, _method,
+        customerId: _method == 'credit' ? _customer!['id'] as int : null);
     if (!mounted) return;
     setState(() {
       _cart.clear();
       _discount.text = '0';
       _method = 'cash';
+      _customer = null;
     });
     _snack('تم حفظ الفاتورة رقم $id');
     _focus.requestFocus();
@@ -200,6 +212,17 @@ class _SalesScreenState extends State<SalesScreen> {
                       selected: {_method},
                       onSelectionChanged: (s) => setState(() => _method = s.first),
                     ),
+                    if (_method == 'credit') ...[
+                      const SizedBox(height: 8),
+                      OutlinedButton.icon(
+                        onPressed: () async {
+                          final c = await pickCustomer(context);
+                          if (c != null) setState(() => _customer = c);
+                        },
+                        icon: const Icon(Icons.person),
+                        label: Text(_customer == null ? 'اختر الزبون' : _customer!['name'] as String),
+                      ),
+                    ],
                     const Divider(height: 28),
                     Text('الإجمالي', style: Theme.of(context).textTheme.labelLarge),
                     Text(money(_total),

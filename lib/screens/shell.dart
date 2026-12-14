@@ -3,6 +3,9 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
+import '../widgets.dart';
+import 'customers_screen.dart';
+import 'suppliers_screen.dart';
 import 'products_screen.dart';
 import 'reports_screen.dart';
 import 'sales_screen.dart';
@@ -23,6 +26,8 @@ class _ShellState extends State<Shell> {
     final pages = <Widget>[
       const SalesScreen(),
       const ProductsScreen(),
+      const CustomersScreen(),
+      const SuppliersScreen(),
       ReportsScreen(key: ValueKey('reports$_index')),
       const SettingsScreen(),
     ];
@@ -40,6 +45,8 @@ class _ShellState extends State<Shell> {
             destinations: const [
               NavigationRailDestination(icon: Icon(Icons.point_of_sale), label: Text('البيع')),
               NavigationRailDestination(icon: Icon(Icons.inventory_2), label: Text('الأصناف')),
+              NavigationRailDestination(icon: Icon(Icons.people), label: Text('الزبائن')),
+              NavigationRailDestination(icon: Icon(Icons.local_shipping), label: Text('الموردون')),
               NavigationRailDestination(icon: Icon(Icons.bar_chart), label: Text('التقارير')),
               NavigationRailDestination(icon: Icon(Icons.settings), label: Text('الإعدادات')),
             ],
@@ -71,7 +78,7 @@ class _Brand extends StatelessWidget {
                     child: Image.file(File(logo), width: 56, height: 56, fit: BoxFit.cover),
                   )
                 else
-                  const CircleAvatar(radius: 28, child: Icon(Icons.storefront)),
+                  const RafidMark(size: 56),
                 const SizedBox(height: 6),
                 Text(name,
                     textAlign: TextAlign.center,
